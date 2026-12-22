@@ -151,7 +151,7 @@ jobs:
             }
 
             (async () => {
-              const url = "[https://utilities.concept2.com/wod-email/newsletter/today/en/us](https://utilities.concept2.com/wod-email/newsletter/today/en/us)";
+              const url = "https://utilities.concept2.com/wod-email/newsletter/today/en/us";
               const startMarker = "Workout of the Day";
               const endMarker = "HONORBOARD";
 
