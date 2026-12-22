@@ -1,4 +1,3 @@
 # Workout of the Day
 
-4 x 4 min / 3 min easy
-Four 4 minute pieces. Three minutes at light pressure between each piece.
+Error: Failed to parse URL from [https://utilities.concept2.com/wod-email/newsletter/today/en/us](https://utilities.concept2.com/wod-email/newsletter/today/en/us)

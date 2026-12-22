@@ -1,9 +1,13 @@
 {
-  "fetchedAt": "2026-12-22T22:42:40.239Z",
-  "status": "ok",
-  "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
+  "fetchedAt": "2026-12-22T23:15:46.057Z",
+  "status": "error",
+  "sourceUrl": "[https://utilities.concept2.com/wod-email/newsletter/today/en/us](https://utilities.concept2.com/wod-email/newsletter/today/en/us)",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
-  "error": "",
-  "wodText": "4 x 4 min / 3 min easy\nFour 4 minute pieces. Three minutes at light pressure between each piece."
+  "error": "Failed to parse URL from [https://utilities.concept2.com/wod-email/newsletter/today/en/us](https://utilities.concept2.com/wod-email/newsletter/today/en/us)",
+  "wodText": "",
+  "blocks": [],
+  "blocksNotes": [],
+  "blocksStatus": "skipped",
+  "blocksError": ""
 }
