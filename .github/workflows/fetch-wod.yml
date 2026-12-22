@@ -20,7 +20,18 @@ jobs:
           node -e '
             const fs = require("fs");
 
-            function extractBetweenMarkers(text, startMarker, endMarker) {
+            function isHeaderOrNoiseLine(line) {
+              return (
+                /^workout of the day$/i.test(line) ||
+                /^concept2 workout of the day\b/i.test(line) ||
+                /^having trouble viewing this message\b/i.test(line) ||
+                /^view in browser$/i.test(line) ||
+                /^(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}$/i.test(line) ||
+                /^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+\d{4}$/i.test(line)
+              );
+            }
+
+            function extractWorkoutBody(text, startMarker, endMarker) {
               const lower = text.toLowerCase();
               const startIdx = lower.indexOf(startMarker.toLowerCase());
               if (startIdx === -1) {
@@ -33,7 +44,17 @@ jobs:
                 throw new Error(`End marker "${endMarker}" not found`);
               }
 
-              return text.slice(afterStart, endIdx).trim();
+              const slice = text.slice(afterStart, endIdx);
+              const lines = slice
+                .split(/\r?\n/)
+                .map((line) => line.trim())
+                .filter(Boolean);
+
+              while (lines.length > 0 && isHeaderOrNoiseLine(lines[0])) {
+                lines.shift();
+              }
+
+              return lines.join("\n").trim();
             }
 
             (async () => {
@@ -73,7 +94,7 @@ jobs:
                   .filter(Boolean)
                   .join("\n");
 
-                wodText = extractBetweenMarkers(plainText, startMarker, endMarker);
+                wodText = extractWorkoutBody(plainText, startMarker, endMarker);
               } catch (err) {
                 status = "error";
                 error = err.message || String(err);
