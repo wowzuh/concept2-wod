@@ -1,0 +1,111 @@
+name: Fetch Concept2 WOD
+
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-wod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch and slice WOD between markers
+        run: |
+          node -e '
+            const fs = require("fs");
+
+            function extractBetweenMarkers(text, startMarker, endMarker) {
+              const lower = text.toLowerCase();
+              const startIdx = lower.indexOf(startMarker.toLowerCase());
+              if (startIdx === -1) {
+                throw new Error(`Start marker "${startMarker}" not found`);
+              }
+
+              const afterStart = startIdx + startMarker.length;
+              const endIdx = lower.indexOf(endMarker.toLowerCase(), afterStart);
+              if (endIdx === -1) {
+                throw new Error(`End marker "${endMarker}" not found`);
+              }
+
+              return text.slice(afterStart, endIdx).trim();
+            }
+
+            (async () => {
+              const url = "https://utilities.concept2.com/wod-email/newsletter/today/en/us";
+              const startMarker = "Workout of the Day";
+              const endMarker = "HONORBOARD";
+
+              let status = "ok";
+              let error = "";
+              let wodText = "";
+
+              try {
+                const res = await fetch(url, {
+                  headers: {
+                    "User-Agent": "Mozilla/5.0 (compatible; WODScraper/1.0)"
+                  }
+                });
+
+                if (!res.ok) {
+                  throw new Error(`HTTP ${res.status}`);
+                }
+
+                const html = await res.text();
+                const plainText = html
+                  .replace(/<script[\s\S]*?<\/script>/gi, "\n")
+                  .replace(/<style[\s\S]*?<\/style>/gi, "\n")
+                  .replace(/<(?:br|\/p|\/div|\/tr|\/li|\/h[1-6])\b[^>]*>/gi, "\n")
+                  .replace(/<[^>]+>/g, " ")
+                  .replace(/&nbsp;/gi, " ")
+                  .replace(/&#39;|&#x27;/gi, "\x27")
+                  .replace(/&quot;/gi, "\"")
+                  .replace(/&gt;/gi, ">")
+                  .replace(/&lt;/gi, "<")
+                  .replace(/&amp;/gi, "&")
+                  .split(/\r?\n/)
+                  .map((line) => line.replace(/[ \t]+/g, " ").trim())
+                  .filter(Boolean)
+                  .join("\n");
+
+                wodText = extractBetweenMarkers(plainText, startMarker, endMarker);
+              } catch (err) {
+                status = "error";
+                error = err.message || String(err);
+              }
+
+              const payload = {
+                fetchedAt: new Date().toISOString(),
+                status,
+                sourceUrl: url,
+                startMarker,
+                endMarker,
+                error,
+                wodText
+              };
+
+              fs.writeFileSync("wod.json", JSON.stringify(payload, null, 2) + "\n");
+
+              const md = status === "ok"
+                ? `# Workout of the Day\n\n${wodText}\n`
+                : `# Workout of the Day\n\nError: ${error}\n`;
+              fs.writeFileSync("WOD.md", md);
+            })();
+          '
+
+      - name: Commit updated files if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wod.json WOD.md
+          if git diff --staged --quiet; then
+            echo "No WOD changes to commit"
+          else
+            git commit -m "Update Workout of the Day"
+            git push
+          fi
