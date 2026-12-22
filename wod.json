@@ -1,13 +1,49 @@
 {
-  "fetchedAt": "2026-12-22T23:27:33.490Z",
+  "fetchedAt": "2026-12-22T23:40:21.619Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
   "wodText": "4 x 4 min / 3 min easy\nFour 4 minute pieces. Three minutes at light pressure between each piece.",
-  "blocks": [],
+  "blocks": [
+    {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    },
+    {
+      "type": "rest",
+      "label": "Rest 1",
+      "seconds": 180
+    },
+    {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    },
+    {
+      "type": "rest",
+      "label": "Rest 2",
+      "seconds": 180
+    },
+    {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    },
+    {
+      "type": "rest",
+      "label": "Rest 3",
+      "seconds": 180
+    },
+    {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    }
+  ],
   "blocksNotes": [],
-  "blocksStatus": "fallback",
-  "blocksError": "Gemini HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu"
+  "blocksStatus": "ok",
+  "blocksError": ""
 }
