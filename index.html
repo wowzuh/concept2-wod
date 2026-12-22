@@ -23,6 +23,56 @@
       color: #555;
       font-size: 0.9rem;
     }
+    .timer-card {
+      margin: 1.25rem 0;
+      padding: 1rem;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #fafbfc;
+    }
+    .timer-phase {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #444;
+    }
+    .timer-label {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+    .timer-clock {
+      font-size: 2.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin: 0.5rem 0;
+    }
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    button {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid #8c959f;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #f3f4f6;
+    }
+    .block-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.92rem;
+    }
+    .block-list li.active {
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -30,7 +80,127 @@
   <p class="meta" id="meta">Loading...</p>
   <pre id="wodOutput"></pre>
 
+  <section class="timer-card" id="timerCard" hidden>
+    <div class="timer-phase" id="timerPhase">WORK</div>
+    <div class="timer-label" id="timerLabel">Block 1</div>
+    <div class="timer-clock" id="timerClock">00:00</div>
+    <div class="timer-controls">
+      <button type="button" id="toggleBtn">Start</button>
+      <button type="button" id="resetBtn">Reset</button>
+      <button type="button" id="prevBtn">Prev</button>
+      <button type="button" id="nextBtn">Next</button>
+    </div>
+    <ol class="block-list" id="blockList"></ol>
+  </section>
+
   <script>
+    let blocks = [];
+    let currentIndex = 0;
+    let remainingSeconds = 0;
+    let intervalId = null;
+    let isRunning = false;
+
+    function formatTime(totalSeconds) {
+      const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function stopInterval() {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      isRunning = false;
+      const toggleBtn = document.getElementById("toggleBtn");
+      if (toggleBtn) toggleBtn.textContent = "Start";
+    }
+
+    function renderTimer() {
+      const card = document.getElementById("timerCard");
+      const phaseEl = document.getElementById("timerPhase");
+      const labelEl = document.getElementById("timerLabel");
+      const clockEl = document.getElementById("timerClock");
+      const listEl = document.getElementById("blockList");
+
+      if (!blocks.length) {
+        card.hidden = true;
+        return;
+      }
+
+      card.hidden = false;
+      const current = blocks[currentIndex];
+      phaseEl.textContent = current.type === "rest" ? "REST" : "WORK";
+      labelEl.textContent = `${current.label} (${currentIndex + 1} of ${blocks.length})`;
+      clockEl.textContent = formatTime(remainingSeconds);
+
+      listEl.innerHTML = "";
+      blocks.forEach((b, idx) => {
+        const li = document.createElement("li");
+        li.textContent = `${b.label} — ${formatTime(b.seconds)} (${b.type})`;
+        if (idx === currentIndex) li.className = "active";
+        listEl.appendChild(li);
+      });
+    }
+
+    function selectBlock(index, autoStart = false) {
+      if (!blocks.length) return;
+      currentIndex = Math.max(0, Math.min(index, blocks.length - 1));
+      remainingSeconds = blocks[currentIndex].seconds;
+      renderTimer();
+      if (autoStart) startTimer();
+    }
+
+    function startTimer() {
+      if (!blocks.length || isRunning) return;
+      if (remainingSeconds <= 0) {
+        remainingSeconds = blocks[currentIndex].seconds;
+      }
+      isRunning = true;
+      document.getElementById("toggleBtn").textContent = "Pause";
+
+      intervalId = setInterval(() => {
+        if (remainingSeconds > 1) {
+          remainingSeconds -= 1;
+          renderTimer();
+        } else if (currentIndex < blocks.length - 1) {
+          currentIndex += 1;
+          remainingSeconds = blocks[currentIndex].seconds;
+          renderTimer();
+        } else {
+          remainingSeconds = 0;
+          renderTimer();
+          stopInterval();
+        }
+      }, 1000);
+    }
+
+    function setupTimerControls() {
+      document.getElementById("toggleBtn").addEventListener("click", () => {
+        if (isRunning) {
+          stopInterval();
+        } else {
+          startTimer();
+        }
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        stopInterval();
+        selectBlock(0, false);
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        stopInterval();
+        selectBlock(currentIndex - 1, false);
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        stopInterval();
+        selectBlock(currentIndex + 1, false);
+      });
+    }
+
     async function renderWod() {
       const metaEl = document.getElementById("meta");
       const outEl = document.getElementById("wodOutput");
@@ -48,12 +218,22 @@
 
         metaEl.textContent = `Fetched: ${data.fetchedAt}`;
         outEl.textContent = data.wodText;
+
+        if (Array.isArray(data.blocks) && data.blocks.length > 0) {
+          blocks = data.blocks.filter(
+            (b) => b && typeof b.seconds === "number" && b.seconds > 0
+          );
+          if (blocks.length > 0) {
+            selectBlock(0, false);
+          }
+        }
       } catch (err) {
         metaEl.textContent = "Unable to load WOD";
         outEl.textContent = err.message;
       }
     }
 
+    setupTimerControls();
     renderWod();
   </script>
 </body>
