@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T23:22:05.804Z",
+  "fetchedAt": "2026-12-22T23:27:33.490Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
@@ -9,5 +9,5 @@
   "blocks": [],
   "blocksNotes": [],
   "blocksStatus": "fallback",
-  "blocksError": "Failed to parse URL from [https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)"
+  "blocksError": "Gemini HTTP 404: {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu"
 }
