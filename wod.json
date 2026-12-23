@@ -1,49 +1,36 @@
 {
-  "fetchedAt": "2026-12-22T23:40:21.619Z",
+  "fetchedAt": "2026-12-23T00:04:17.356Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "4 x 4 min / 3 min easy\nFour 4 minute pieces. Three minutes at light pressure between each piece.",
+  "wodText": "5 x 1000m / 1 min easy\nFive 1000 meter pieces. One minute at light pressure between each 1000. (BikeErg: 2000m pieces)",
   "blocks": [
-    {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
-    },
     {
       "type": "rest",
       "label": "Rest 1",
-      "seconds": 180
-    },
-    {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
+      "seconds": 60
     },
     {
       "type": "rest",
       "label": "Rest 2",
-      "seconds": 180
-    },
-    {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
+      "seconds": 60
     },
     {
       "type": "rest",
       "label": "Rest 3",
-      "seconds": 180
+      "seconds": 60
     },
     {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
+      "type": "rest",
+      "label": "Rest 4",
+      "seconds": 60
     }
   ],
-  "blocksNotes": [],
+  "blocksNotes": [
+    "5 x 1000m pieces (or 2000m pieces on BikeErg) are distance-only and skipped in the timer."
+  ],
   "blocksStatus": "ok",
   "blocksError": ""
 }
