@@ -15,7 +15,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch and slice WOD between markers
+      - name: Fetch WOD and optionally parse timer blocks with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           node -e '
             const fs = require("fs");
@@ -55,6 +57,97 @@ jobs:
               }
 
               return lines.join("\n").trim();
+            }
+
+            function sanitizeBlocks(rawBlocks) {
+              if (!Array.isArray(rawBlocks)) return [];
+              const clean = [];
+              for (const item of rawBlocks) {
+                if (!item || typeof item !== "object") continue;
+                const type = item.type === "work" || item.type === "rest" ? item.type : null;
+                const seconds = Number(item.seconds);
+                const label = typeof item.label === "string" && item.label.trim()
+                  ? item.label.trim()
+                  : (type === "work" ? "Work" : "Rest");
+                if (!type || !Number.isFinite(seconds) || seconds <= 0) continue;
+                clean.push({
+                  type,
+                  label,
+                  seconds: Math.round(seconds)
+                });
+              }
+              return clean;
+            }
+
+            function parseJsonFromResponseText(text) {
+              const cleaned = text
+                .replace(/^```json\s*/i, "")
+                .replace(/^```\s*/i, "")
+                .replace(/\s*```$/i, "")
+                .trim();
+              return JSON.parse(cleaned);
+            }
+
+            async function fetchGeminiBlocks(wodText, apiKey) {
+              const prompt = [
+                "Convert the workout below into a JSON array of timer blocks for a rowing/ski/bike interval timer.",
+                "Rules:",
+                "- Each item must have:",
+                "  - \"type\": \"work\" or \"rest\"",
+                "  - \"label\": short name (for example \"1 min work\" or \"Rest 1\")",
+                "  - \"seconds\": positive whole number",
+                "- Convert minutes to seconds (for example 2 minutes = 120).",
+                "- Only include timed pieces and rests. If a piece is distance-only (like \"500m\") with no time, skip it and list it in a \"notes\" field outside the array.",
+                "- Return ONLY valid JSON in this exact shape:",
+                "{",
+                "  \"blocks\": [",
+                "    { \"type\": \"work\", \"label\": \"1 min work\", \"seconds\": 60 }",
+                "  ],",
+                "  \"notes\": []",
+                "}",
+                "",
+                "Workout:",
+                wodText
+              ].join("\n");
+
+              const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+              const res = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-goog-api-key": apiKey
+                },
+                body: JSON.stringify({
+                  contents: [
+                    {
+                      parts: [{ text: prompt }]
+                    }
+                  ],
+                  generationConfig: {
+                    responseMimeType: "application/json"
+                  }
+                })
+              });
+
+              if (!res.ok) {
+                const errBody = await res.text();
+                throw new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 200)}`);
+              }
+
+              const data = await res.json();
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const combinedText = parts.map((p) => p?.text || "").join("\n").trim();
+              if (!combinedText) {
+                throw new Error("Empty response from Gemini");
+              }
+
+              const parsed = parseJsonFromResponseText(combinedText);
+              const blocks = sanitizeBlocks(parsed?.blocks);
+              const notes = Array.isArray(parsed?.notes)
+                ? parsed.notes.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim())
+                : [];
+
+              return { blocks, notes };
             }
 
             (async () => {
@@ -100,22 +193,50 @@ jobs:
                 error = err.message || String(err);
               }
 
-              const payload = {
-                fetchedAt: new Date().toISOString(),
+              const fetchedAt = new Date().toISOString();
+
+              // 1. Write core WOD result first so wodText is always preserved
+              const basePayload = {
+                fetchedAt,
                 status,
                 sourceUrl: url,
                 startMarker,
                 endMarker,
                 error,
-                wodText
+                wodText,
+                blocks: [],
+                blocksNotes: [],
+                blocksStatus: "skipped",
+                blocksError: ""
               };
 
-              fs.writeFileSync("wod.json", JSON.stringify(payload, null, 2) + "\n");
+              fs.writeFileSync("wod.json", JSON.stringify(basePayload, null, 2) + "\n");
 
               const md = status === "ok"
                 ? `# Workout of the Day\n\n${wodText}\n`
                 : `# Workout of the Day\n\nError: ${error}\n`;
               fs.writeFileSync("WOD.md", md);
+
+              // 2. Attempt Gemini parsing safely inside try/catch; fall back to blocks: [] on any issue
+              if (status === "ok" && wodText) {
+                const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+                if (!apiKey) {
+                  basePayload.blocksStatus = "no_api_key";
+                } else {
+                  try {
+                    const aiResult = await fetchGeminiBlocks(wodText, apiKey);
+                    basePayload.blocks = aiResult.blocks;
+                    basePayload.blocksNotes = aiResult.notes;
+                    basePayload.blocksStatus = aiResult.blocks.length > 0 ? "ok" : "empty";
+                  } catch (aiErr) {
+                    basePayload.blocks = [];
+                    basePayload.blocksNotes = [];
+                    basePayload.blocksStatus = "fallback";
+                    basePayload.blocksError = aiErr.message || String(aiErr);
+                  }
+                }
+                fs.writeFileSync("wod.json", JSON.stringify(basePayload, null, 2) + "\n");
+              }
             })();
           '
 
