@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-23T00:04:17.356Z",
+  "fetchedAt": "2026-12-23T10:38:46.644Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
@@ -29,7 +29,7 @@
     }
   ],
   "blocksNotes": [
-    "5 x 1000m pieces (or 2000m pieces on BikeErg) are distance-only and skipped in the timer."
+    "5 x 1000m pieces (or 2000m pieces on BikeErg) are distance-only and not timed in the timer."
   ],
   "blocksStatus": "ok",
   "blocksError": ""
