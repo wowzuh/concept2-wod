@@ -6,104 +6,179 @@
   <title>Workout of the Day</title>
   <style>
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 720px;
       margin: 2rem auto;
       padding: 0 1rem;
       line-height: 1.5;
+      color: #111827;
+      background: #f9fafb;
     }
-    pre {
-      white-space: pre-wrap;
-      word-break: break-word;
-      background: #f4f6f8;
-      padding: 1rem;
-      border-radius: 6px;
+
+    h1 {
+      margin-bottom: 0.25rem;
     }
+
+    h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1 a:hover {
+      text-decoration: underline;
+    }
+
     .meta {
-      color: #555;
+      color: #6b7280;
       font-size: 0.9rem;
+      margin-bottom: 1.25rem;
     }
-    .timer-card {
-      margin: 1.25rem 0;
-      padding: 1rem;
-      border: 1px solid #d0d7de;
-      border-radius: 8px;
-      background: #fafbfc;
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
-    .timer-phase {
+
+    .wod-text {
+      white-space: pre-line;
+      font-size: 1rem;
+    }
+
+    .phase {
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #444;
+      color: #2563eb;
+      margin-bottom: 0.25rem;
     }
-    .timer-label {
-      font-size: 1.2rem;
+
+    .block-title {
+      font-size: 1.25rem;
       font-weight: 600;
-      margin-top: 0.2rem;
+      margin-bottom: 0.5rem;
     }
-    .timer-clock {
-      font-size: 2.5rem;
+
+    .clock {
+      font-size: 3rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      margin: 0.5rem 0;
+      margin: 0.5rem 0 1rem;
     }
-    .timer-controls {
+
+    .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
     }
+
     button {
-      padding: 0.45rem 0.85rem;
+      padding: 0.55rem 1rem;
       font-size: 0.95rem;
-      border: 1px solid #8c959f;
-      border-radius: 6px;
-      background: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
       cursor: pointer;
     }
-    button:hover {
-      background: #f3f4f6;
+
+    button.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
     }
-    .block-list {
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    ol.block-list {
       margin: 0;
       padding-left: 1.25rem;
-      font-size: 0.92rem;
     }
-    .block-list li.active {
+
+    ol.block-list li {
+      padding: 0.2rem 0;
+    }
+
+    ol.block-list li.active {
       font-weight: 700;
+      color: #2563eb;
     }
   </style>
 </head>
 <body>
-  <h1>Workout of the Day</h1>
-  <p class="meta" id="meta">Loading...</p>
-  <pre id="wodOutput"></pre>
+  <h1>
+    <a
+      href="https://utilities.concept2.com/wod-email/newsletter/today/en/us"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Workout of the Day</a>
+  </h1>
+  <div class="meta" id="fetched-at">Loading workout data...</div>
 
-  <section class="timer-card" id="timerCard" hidden>
-    <div class="timer-phase" id="timerPhase">WORK</div>
-    <div class="timer-label" id="timerLabel">Block 1</div>
-    <div class="timer-clock" id="timerClock">00:00</div>
-    <div class="timer-controls">
-      <button type="button" id="toggleBtn">Start</button>
-      <button type="button" id="resetBtn">Reset</button>
-      <button type="button" id="prevBtn">Prev</button>
-      <button type="button" id="nextBtn">Next</button>
+  <div class="card">
+    <div class="wod-text" id="wod-text">Loading workout text...</div>
+  </div>
+
+  <div class="card" id="timer-card" hidden>
+    <div class="phase" id="block-kind">WORK</div>
+    <div class="block-title" id="block-title">Block 1 of 1</div>
+    <div class="clock" id="clock">00:00</div>
+
+    <div class="controls">
+      <button class="primary" id="start-pause-btn" type="button">Start</button>
+      <button id="reset-btn" type="button">Reset</button>
+      <button id="prev-btn" type="button">Prev</button>
+      <button id="next-btn" type="button">Next</button>
     </div>
-    <ol class="block-list" id="blockList"></ol>
-  </section>
+
+    <ol class="block-list" id="block-list"></ol>
+  </div>
 
   <script>
+    const fetchedAtEl = document.getElementById("fetched-at");
+    const wodTextEl = document.getElementById("wod-text");
+    const timerCardEl = document.getElementById("timer-card");
+    const blockKindEl = document.getElementById("block-kind");
+    const blockTitleEl = document.getElementById("block-title");
+    const clockEl = document.getElementById("clock");
+    const startPauseBtn = document.getElementById("start-pause-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const blockListEl = document.getElementById("block-list");
+
     let blocks = [];
     let currentIndex = 0;
     let remainingSeconds = 0;
-    let intervalId = null;
     let isRunning = false;
+    let intervalId = null;
 
-    function formatTime(totalSeconds) {
-      const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-      const mins = Math.floor(safe / 60);
-      const secs = safe % 60;
+    function getBlockSeconds(block) {
+      if (typeof block.seconds === "number" && block.seconds >= 0) {
+        return Math.floor(block.seconds);
+      }
+      if (typeof block.durationSeconds === "number" && block.durationSeconds >= 0) {
+        return Math.floor(block.durationSeconds);
+      }
+      if (typeof block.minutes === "number" && block.minutes >= 0) {
+        return Math.floor(block.minutes * 60);
+      }
+      return 0;
+    }
+
+    function formatClock(totalSeconds) {
+      const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safeSeconds / 60);
+      const secs = safeSeconds % 60;
       return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 
@@ -113,98 +188,105 @@
         intervalId = null;
       }
       isRunning = false;
-      const toggleBtn = document.getElementById("toggleBtn");
-      if (toggleBtn) toggleBtn.textContent = "Start";
+      startPauseBtn.textContent = "Start";
     }
 
-    function renderTimer() {
-      const card = document.getElementById("timerCard");
-      const phaseEl = document.getElementById("timerPhase");
-      const labelEl = document.getElementById("timerLabel");
-      const clockEl = document.getElementById("timerClock");
-      const listEl = document.getElementById("blockList");
-
-      if (!blocks.length) {
-        card.hidden = true;
-        return;
-      }
-
-      card.hidden = false;
-      const current = blocks[currentIndex];
-      phaseEl.textContent = current.type === "rest" ? "REST" : "WORK";
-      labelEl.textContent = `${current.label} (${currentIndex + 1} of ${blocks.length})`;
-      clockEl.textContent = formatTime(remainingSeconds);
-
-      listEl.innerHTML = "";
-      blocks.forEach((b, idx) => {
+    function renderBlockList() {
+      blockListEl.innerHTML = "";
+      blocks.forEach((block, idx) => {
         const li = document.createElement("li");
-        li.textContent = `${b.label} — ${formatTime(b.seconds)} (${b.type})`;
-        if (idx === currentIndex) li.className = "active";
-        listEl.appendChild(li);
+        const secs = getBlockSeconds(block);
+        const kind = (block.kind || block.type || "work").toLowerCase();
+        const label = block.label || block.title || `Block ${idx + 1}`;
+        li.textContent = `${label} — ${formatClock(secs)} (${kind})`;
+        if (idx === currentIndex) {
+          li.classList.add("active");
+        }
+        blockListEl.appendChild(li);
       });
     }
 
+    function renderTimer() {
+      if (!blocks.length) {
+        timerCardEl.hidden = true;
+        return;
+      }
+
+      timerCardEl.hidden = false;
+      const block = blocks[currentIndex];
+      const kind = (block.kind || block.type || "work").toUpperCase();
+      const label = block.label || block.title || `Block ${currentIndex + 1}`;
+
+      blockKindEl.textContent = kind;
+      blockTitleEl.textContent = `${label} (${currentIndex + 1} of ${blocks.length})`;
+      clockEl.textContent = formatClock(remainingSeconds);
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex >= blocks.length - 1;
+      renderBlockList();
+    }
+
     function selectBlock(index, autoStart = false) {
-      if (!blocks.length) return;
+      stopInterval();
       currentIndex = Math.max(0, Math.min(index, blocks.length - 1));
-      remainingSeconds = blocks[currentIndex].seconds;
+      remainingSeconds = getBlockSeconds(blocks[currentIndex]);
       renderTimer();
-      if (autoStart) startTimer();
+      if (autoStart) {
+        startTimer();
+      }
+    }
+
+    function tick() {
+      if (remainingSeconds > 1) {
+        remainingSeconds -= 1;
+        clockEl.textContent = formatClock(remainingSeconds);
+        return;
+      }
+
+      if (currentIndex < blocks.length - 1) {
+        selectBlock(currentIndex + 1, true);
+      } else {
+        remainingSeconds = 0;
+        clockEl.textContent = formatClock(0);
+        stopInterval();
+      }
     }
 
     function startTimer() {
       if (!blocks.length || isRunning) return;
       if (remainingSeconds <= 0) {
-        remainingSeconds = blocks[currentIndex].seconds;
+        remainingSeconds = getBlockSeconds(blocks[currentIndex]);
       }
       isRunning = true;
-      document.getElementById("toggleBtn").textContent = "Pause";
-
-      intervalId = setInterval(() => {
-        if (remainingSeconds > 1) {
-          remainingSeconds -= 1;
-          renderTimer();
-        } else if (currentIndex < blocks.length - 1) {
-          currentIndex += 1;
-          remainingSeconds = blocks[currentIndex].seconds;
-          renderTimer();
-        } else {
-          remainingSeconds = 0;
-          renderTimer();
-          stopInterval();
-        }
-      }, 1000);
+      startPauseBtn.textContent = "Pause";
+      intervalId = setInterval(tick, 1000);
     }
 
-    function setupTimerControls() {
-      document.getElementById("toggleBtn").addEventListener("click", () => {
-        if (isRunning) {
-          stopInterval();
-        } else {
-          startTimer();
-        }
-      });
-
-      document.getElementById("resetBtn").addEventListener("click", () => {
+    startPauseBtn.addEventListener("click", () => {
+      if (isRunning) {
         stopInterval();
-        selectBlock(0, false);
-      });
+      } else {
+        startTimer();
+      }
+    });
 
-      document.getElementById("prevBtn").addEventListener("click", () => {
-        stopInterval();
+    resetBtn.addEventListener("click", () => {
+      selectBlock(0, false);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
         selectBlock(currentIndex - 1, false);
-      });
+      }
+    });
 
-      document.getElementById("nextBtn").addEventListener("click", () => {
-        stopInterval();
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < blocks.length - 1) {
         selectBlock(currentIndex + 1, false);
-      });
-    }
+      }
+    });
 
-    async function renderWod() {
-      const metaEl = document.getElementById("meta");
-      const outEl = document.getElementById("wodOutput");
-
+    async function loadWod() {
       try {
         const res = await fetch(`./wod.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) {
@@ -212,29 +294,29 @@
         }
         const data = await res.json();
 
-        if (data.status !== "ok") {
-          throw new Error(data.error || "Failed to extract WOD");
-        }
+        fetchedAtEl.textContent = data.fetchedAt
+          ? `Fetched: ${data.fetchedAt}`
+          : "Fetched workout data";
 
-        metaEl.textContent = `Fetched: ${data.fetchedAt}`;
-        outEl.textContent = data.wodText;
+        wodTextEl.textContent = typeof data.wodText === "string" && data.wodText.trim()
+          ? data.wodText.trim()
+          : "No workout text available.";
 
         if (Array.isArray(data.blocks) && data.blocks.length > 0) {
-          blocks = data.blocks.filter(
-            (b) => b && typeof b.seconds === "number" && b.seconds > 0
-          );
-          if (blocks.length > 0) {
-            selectBlock(0, false);
-          }
+          blocks = data.blocks;
+          selectBlock(0, false);
+        } else {
+          blocks = [];
+          timerCardEl.hidden = true;
         }
       } catch (err) {
-        metaEl.textContent = "Unable to load WOD";
-        outEl.textContent = err.message;
+        fetchedAtEl.textContent = "Could not load wod.json";
+        wodTextEl.textContent = `Error loading workout data: ${err.message}`;
+        timerCardEl.hidden = true;
       }
     }
 
-    setupTimerControls();
-    renderWod();
+    loadWod();
   </script>
 </body>
 </html>
