@@ -156,11 +156,72 @@
     const nextBtn = document.getElementById("next-btn");
     const blockListEl = document.getElementById("block-list");
 
+    const NOTES_HZ = {
+      C5: 523.25,
+      E5: 659.25,
+      G5: 783.99
+    };
+
     let blocks = [];
     let currentIndex = 0;
     let remainingSeconds = 0;
     let isRunning = false;
     let intervalId = null;
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playToneSequence(frequencies, stepDurationSec = 0.14) {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        frequencies.forEach((freq, idx) => {
+          const startTime = now + idx * stepDurationSec;
+          const stopTime = startTime + stepDurationSec * 0.85;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(startTime);
+          osc.stop(stopTime + 0.01);
+        });
+      } catch (err) {
+        // Ignore audio errors so timer progression is never blocked
+      }
+    }
+
+    function playBlockEndCue(block) {
+      const kind = String(block?.kind || block?.type || "work").toLowerCase();
+      if (kind === "rest") {
+        // Ascending C - E - G when a rest block ends
+        playToneSequence([NOTES_HZ.C5, NOTES_HZ.E5, NOTES_HZ.G5]);
+      } else {
+        // Descending G - E - C when a work block ends
+        playToneSequence([NOTES_HZ.G5, NOTES_HZ.E5, NOTES_HZ.C5]);
+      }
+    }
 
     function getBlockSeconds(block) {
       if (typeof block.seconds === "number" && block.seconds >= 0) {
@@ -243,6 +304,9 @@
         return;
       }
 
+      const finishedBlock = blocks[currentIndex];
+      playBlockEndCue(finishedBlock);
+
       if (currentIndex < blocks.length - 1) {
         selectBlock(currentIndex + 1, true);
       } else {
@@ -254,6 +318,7 @@
 
     function startTimer() {
       if (!blocks.length || isRunning) return;
+      ensureAudioContext();
       if (remainingSeconds <= 0) {
         remainingSeconds = getBlockSeconds(blocks[currentIndex]);
       }
