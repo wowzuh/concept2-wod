@@ -1,36 +1,13 @@
 {
-  "fetchedAt": "2026-12-23T10:38:46.644Z",
+  "fetchedAt": "2026-12-24T10:43:05.391Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "5 x 1000m / 1 min easy\nFive 1000 meter pieces. One minute at light pressure between each 1000. (BikeErg: 2000m pieces)",
-  "blocks": [
-    {
-      "type": "rest",
-      "label": "Rest 1",
-      "seconds": 60
-    },
-    {
-      "type": "rest",
-      "label": "Rest 2",
-      "seconds": 60
-    },
-    {
-      "type": "rest",
-      "label": "Rest 3",
-      "seconds": 60
-    },
-    {
-      "type": "rest",
-      "label": "Rest 4",
-      "seconds": 60
-    }
-  ],
-  "blocksNotes": [
-    "5 x 1000m pieces (or 2000m pieces on BikeErg) are distance-only and not timed in the timer."
-  ],
-  "blocksStatus": "ok",
-  "blocksError": ""
+  "wodText": "1/2/3/4/5/4/3/2/1 minutes with 2 minutes rest\nAn interval pyramid starting at 1 minute, increasing by 1 minute each interval to a maximum of 5 minutes and then back down again. 2 minutes rest between intervals.",
+  "blocks": [],
+  "blocksNotes": [],
+  "blocksStatus": "fallback",
+  "blocksError": "Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
 }
