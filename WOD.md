@@ -1,4 +1,4 @@
 # Workout of the Day
 
-12 X 25 Cals with 1 minute easy
-Twelve 25 Calorie pieces. One minute at light pressure between each piece.
+12 x 3 min / 1 min easy
+Twelve 3 minute rounds. One minute recovery between each round.
