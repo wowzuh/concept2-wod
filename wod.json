@@ -1,32 +1,59 @@
 {
-  "fetchedAt": "2026-12-27T10:25:32.492Z",
+  "fetchedAt": "2026-12-28T10:43:33.525Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "4 x 1500m / 2 min easy\nComplete four 1500 meter pieces. Continue at light pressure between each 1500. Note: for BikeErg, distance is 3000 meters.",
+  "wodText": "5/4/3/2/1 minutes with 2 minutes rest\nIntervals of 5 minutes, 4 minutes, 3 minutes, 2 minutes, 1 minute. 2 minutes rest between each interval.",
   "blocks": [
     {
+      "type": "work",
+      "label": "5 min work",
+      "seconds": 300
+    },
+    {
       "type": "rest",
-      "label": "Rest 1",
+      "label": "Rest",
+      "seconds": 120
+    },
+    {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    },
+    {
+      "type": "rest",
+      "label": "Rest",
+      "seconds": 120
+    },
+    {
+      "type": "work",
+      "label": "3 min work",
+      "seconds": 180
+    },
+    {
+      "type": "rest",
+      "label": "Rest",
+      "seconds": 120
+    },
+    {
+      "type": "work",
+      "label": "2 min work",
       "seconds": 120
     },
     {
       "type": "rest",
-      "label": "Rest 2",
+      "label": "Rest",
       "seconds": 120
     },
     {
-      "type": "rest",
-      "label": "Rest 3",
-      "seconds": 120
+      "type": "work",
+      "label": "1 min work",
+      "seconds": 60
     }
   ],
-  "blocksNotes": [
-    "4 x 1500m work pieces (distance-only)",
-    "For BikeErg, distance is 3000 meters"
-  ],
+  "blocksNotes": [],
   "blocksStatus": "ok",
   "blocksError": ""
 }
