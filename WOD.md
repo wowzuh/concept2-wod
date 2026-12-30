@@ -1,4 +1,4 @@
 # Workout of the Day
 
-4/3/2/1/2/3/4 minutes with 2 minutes rest
-Intervals of 4 minutes, 3 minutes, 2 minutes, 1 minute, 2 minutes, 3 minutes, 4 minutes. 2 minutes rest between each interval.
+8/6/4/2 minutes with 3 minutes rest
+An 8 minute work interval, then a 6 minute work interval, then 4 minutes, then 2 minutes. 3 minutes light between each.

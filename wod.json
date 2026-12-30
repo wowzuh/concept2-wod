@@ -1,76 +1,46 @@
 {
-  "fetchedAt": "2026-12-29T10:42:05.432Z",
+  "fetchedAt": "2026-12-30T10:37:32.735Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "4/3/2/1/2/3/4 minutes with 2 minutes rest\nIntervals of 4 minutes, 3 minutes, 2 minutes, 1 minute, 2 minutes, 3 minutes, 4 minutes. 2 minutes rest between each interval.",
+  "wodText": "8/6/4/2 minutes with 3 minutes rest\nAn 8 minute work interval, then a 6 minute work interval, then 4 minutes, then 2 minutes. 3 minutes light between each.",
   "blocks": [
     {
       "type": "work",
+      "label": "8 min work",
+      "seconds": 480
+    },
+    {
+      "type": "rest",
+      "label": "Rest 3 min",
+      "seconds": 180
+    },
+    {
+      "type": "work",
+      "label": "6 min work",
+      "seconds": 360
+    },
+    {
+      "type": "rest",
+      "label": "Rest 3 min",
+      "seconds": 180
+    },
+    {
+      "type": "work",
       "label": "4 min work",
       "seconds": 240
     },
     {
       "type": "rest",
-      "label": "Rest 1",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "3 min work",
+      "label": "Rest 3 min",
       "seconds": 180
-    },
-    {
-      "type": "rest",
-      "label": "Rest 2",
-      "seconds": 120
     },
     {
       "type": "work",
       "label": "2 min work",
       "seconds": 120
-    },
-    {
-      "type": "rest",
-      "label": "Rest 3",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "1 min work",
-      "seconds": 60
-    },
-    {
-      "type": "rest",
-      "label": "Rest 4",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "2 min work",
-      "seconds": 120
-    },
-    {
-      "type": "rest",
-      "label": "Rest 5",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "3 min work",
-      "seconds": 180
-    },
-    {
-      "type": "rest",
-      "label": "Rest 6",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
     }
   ],
   "blocksNotes": [],
