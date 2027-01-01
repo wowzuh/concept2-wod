@@ -1,4 +1,4 @@
 # Workout of the Day
 
-5 x 750m / 2 min easy
-Five 750 meter pieces. Two minutes at light pressure between each 750. (BikeErg: 1500m pieces)
+2 min, 3 min, 4 min, 3 min, 2 min pyramid / 2 min easy
+Five intervals in a pyramid of 2-3-4-3-2 minutes, with two minutes of rest in between each piece.

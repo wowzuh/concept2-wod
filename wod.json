@@ -1,16 +1,26 @@
 {
-  "fetchedAt": "2026-12-31T10:40:56.057Z",
+  "fetchedAt": "2027-01-01T10:39:43.352Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "5 x 750m / 2 min easy\nFive 750 meter pieces. Two minutes at light pressure between each 750. (BikeErg: 1500m pieces)",
+  "wodText": "2 min, 3 min, 4 min, 3 min, 2 min pyramid / 2 min easy\nFive intervals in a pyramid of 2-3-4-3-2 minutes, with two minutes of rest in between each piece.",
   "blocks": [
+    {
+      "type": "work",
+      "label": "2 min work",
+      "seconds": 120
+    },
     {
       "type": "rest",
       "label": "Rest 1",
       "seconds": 120
+    },
+    {
+      "type": "work",
+      "label": "3 min work",
+      "seconds": 180
     },
     {
       "type": "rest",
@@ -18,20 +28,32 @@
       "seconds": 120
     },
     {
+      "type": "work",
+      "label": "4 min work",
+      "seconds": 240
+    },
+    {
       "type": "rest",
       "label": "Rest 3",
       "seconds": 120
     },
     {
+      "type": "work",
+      "label": "3 min work",
+      "seconds": 180
+    },
+    {
       "type": "rest",
       "label": "Rest 4",
       "seconds": 120
+    },
+    {
+      "type": "work",
+      "label": "2 min work",
+      "seconds": 120
     }
   ],
-  "blocksNotes": [
-    "5 x 750m pieces (distance-only pieces have no fixed time)",
-    "BikeErg alternative: 1500m pieces"
-  ],
+  "blocksNotes": [],
   "blocksStatus": "ok",
   "blocksError": ""
 }
