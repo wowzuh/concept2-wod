@@ -1,59 +1,13 @@
 {
-  "fetchedAt": "2027-01-01T10:39:43.352Z",
+  "fetchedAt": "2027-01-02T10:24:30.234Z",
   "status": "ok",
   "sourceUrl": "https://utilities.concept2.com/wod-email/newsletter/today/en/us",
   "startMarker": "Workout of the Day",
   "endMarker": "HONORBOARD",
   "error": "",
-  "wodText": "2 min, 3 min, 4 min, 3 min, 2 min pyramid / 2 min easy\nFive intervals in a pyramid of 2-3-4-3-2 minutes, with two minutes of rest in between each piece.",
-  "blocks": [
-    {
-      "type": "work",
-      "label": "2 min work",
-      "seconds": 120
-    },
-    {
-      "type": "rest",
-      "label": "Rest 1",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "3 min work",
-      "seconds": 180
-    },
-    {
-      "type": "rest",
-      "label": "Rest 2",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "4 min work",
-      "seconds": 240
-    },
-    {
-      "type": "rest",
-      "label": "Rest 3",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "3 min work",
-      "seconds": 180
-    },
-    {
-      "type": "rest",
-      "label": "Rest 4",
-      "seconds": 120
-    },
-    {
-      "type": "work",
-      "label": "2 min work",
-      "seconds": 120
-    }
-  ],
+  "wodText": "500m/1000m/500m/1000m/500m with two minutes rest.\nIntervals of 500m, 1000m, 500m, 1000m, 500m with two minutes rest between each interval. (BikeErg: 1K, 2K, 1K, 2K, 1K)",
+  "blocks": [],
   "blocksNotes": [],
-  "blocksStatus": "ok",
-  "blocksError": ""
+  "blocksStatus": "fallback",
+  "blocksError": "Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
 }
